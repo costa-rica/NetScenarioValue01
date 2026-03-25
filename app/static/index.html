@@ -1,1 +1,349 @@
-<html><body>stub</body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Net Scenario Value</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <h1>Net Scenario Value</h1>
+      <p class="tagline">Compare housing and investment strategies side by side.</p>
+    </div>
+  </header>
+
+  <main class="site-main">
+
+    <!-- ── Two-column layout: form | results ── -->
+    <div class="layout">
+
+      <!-- ── FORM PANEL ── -->
+      <section class="form-panel" id="form-panel">
+
+        <div id="form-errors" class="error-banner" hidden></div>
+
+        <form id="scenario-form" novalidate>
+
+          <!-- Scenario Name -->
+          <div class="form-section" id="section-name">
+            <h2 class="section-title">Scenario</h2>
+            <div class="field">
+              <label for="scenario-name">Scenario Name</label>
+              <input id="scenario-name" type="text" placeholder="e.g. Pay extra on first home" required />
+            </div>
+          </div>
+
+          <!-- Global Settings -->
+          <div class="form-section" id="section-global">
+            <h2 class="section-title">Global Settings</h2>
+            <div class="field-row">
+              <div class="field">
+                <label for="horizon-years">Analysis Horizon (years)</label>
+                <input id="horizon-years" type="number" min="1" max="50" value="10" required />
+              </div>
+              <div class="field">
+                <label for="inflation-rate">Annual Inflation Rate (%)</label>
+                <input id="inflation-rate" type="number" min="0" max="20" step="0.1" value="2.5" data-is-rate required />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="sp500-return">Expected S&amp;P 500 Return (%)</label>
+                <input id="sp500-return" type="number" min="0" max="30" step="0.1" value="8.0" data-is-rate required />
+              </div>
+              <div class="field">
+                <label>Output Mode</label>
+                <div class="radio-group">
+                  <label class="radio-label">
+                    <input type="radio" name="display-mode" value="nominal" checked /> Nominal
+                  </label>
+                  <label class="radio-label">
+                    <input type="radio" name="display-mode" value="real" /> Real (inflation-adjusted)
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- First Home -->
+          <div class="form-section" id="section-first-home">
+            <h2 class="section-title">First Home</h2>
+            <div class="field-row">
+              <div class="field">
+                <label for="fh-current-value">Current Property Value ($)</label>
+                <input id="fh-current-value" type="number" min="0" step="1000" value="350000" required />
+              </div>
+              <div class="field">
+                <label for="fh-appreciation">Annual Appreciation (%)</label>
+                <input id="fh-appreciation" type="number" min="0" max="20" step="0.1" value="3.0" data-is-rate required />
+              </div>
+            </div>
+            <div class="subsection-title">Mortgage</div>
+            <div class="field-row">
+              <div class="field">
+                <label for="fh-principal">Remaining Balance ($)</label>
+                <input id="fh-principal" type="number" min="0" step="1000" value="224000" required />
+              </div>
+              <div class="field">
+                <label for="fh-rate">Interest Rate (%)</label>
+                <input id="fh-rate" type="number" min="0" max="20" step="0.01" value="3.5" data-is-rate required />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="fh-payment">Required Monthly Payment ($)</label>
+                <input id="fh-payment" type="number" min="0" step="10" value="1400" required />
+              </div>
+              <div class="field">
+                <label for="fh-prepayment">Extra Monthly Prepayment ($)</label>
+                <input id="fh-prepayment" type="number" min="0" step="10" value="0" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="fh-term">Remaining Term (months, optional)</label>
+              <input id="fh-term" type="number" min="1" max="600" placeholder="Leave blank to infer" />
+            </div>
+          </div>
+
+          <!-- Second Home -->
+          <div class="form-section" id="section-second-home">
+            <h2 class="section-title">
+              Second Home
+              <label class="toggle-label">
+                <input type="checkbox" id="include-second-home" />
+                Include second home
+              </label>
+            </h2>
+
+            <div id="second-home-fields" hidden>
+              <div class="field-row">
+                <div class="field">
+                  <label for="sh-current-value">Purchase / Property Value ($)</label>
+                  <input id="sh-current-value" type="number" min="0" step="1000" />
+                </div>
+                <div class="field">
+                  <label for="sh-appreciation">Annual Appreciation (%)</label>
+                  <input id="sh-appreciation" type="number" min="0" max="20" step="0.1" data-is-rate />
+                </div>
+              </div>
+              <div class="subsection-title">Mortgage</div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="sh-principal">Loan Principal ($)</label>
+                  <input id="sh-principal" type="number" min="0" step="1000" />
+                </div>
+                <div class="field">
+                  <label for="sh-rate">Interest Rate (%)</label>
+                  <input id="sh-rate" type="number" min="0" max="20" step="0.01" data-is-rate />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="sh-payment">Required Monthly Payment ($)</label>
+                  <input id="sh-payment" type="number" min="0" step="10" />
+                </div>
+                <div class="field">
+                  <label for="sh-prepayment">Extra Monthly Prepayment ($)</label>
+                  <input id="sh-prepayment" type="number" min="0" step="10" value="0" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="sh-term">Loan Term (months)</label>
+                <input id="sh-term" type="number" min="1" max="600" />
+              </div>
+              <div class="subsection-title">Optional Annual Costs &amp; Income</div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="sh-rental-income">Net Rental Income ($/yr)</label>
+                  <input id="sh-rental-income" type="number" min="0" step="100" value="0" />
+                </div>
+                <div class="field">
+                  <label for="sh-insurance">Insurance ($/yr)</label>
+                  <input id="sh-insurance" type="number" min="0" step="100" value="0" />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="sh-taxes">Property Taxes ($/yr)</label>
+                  <input id="sh-taxes" type="number" min="0" step="100" value="0" />
+                </div>
+                <div class="field">
+                  <label for="sh-maintenance">Maintenance ($/yr)</label>
+                  <input id="sh-maintenance" type="number" min="0" step="100" value="0" />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="sh-hoa">HOA Dues ($/yr)</label>
+                  <input id="sh-hoa" type="number" min="0" step="100" value="0" />
+                </div>
+                <div class="field">
+                  <label for="sh-preference-value">Lifestyle / Preference Value ($)</label>
+                  <input id="sh-preference-value" type="number" min="0" step="1000" value="0" />
+                  <span class="field-hint">Personal value of owning a second home.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Investment -->
+          <div class="form-section" id="section-investment">
+            <h2 class="section-title">Investment Account (S&amp;P 500)</h2>
+            <div class="field-row">
+              <div class="field">
+                <label for="inv-initial">Initial Balance ($)</label>
+                <input id="inv-initial" type="number" min="0" step="1000" value="50000" required />
+              </div>
+              <div class="field">
+                <label for="inv-contribution">Monthly Contribution ($)</label>
+                <input id="inv-contribution" type="number" min="0" step="100" value="1500" required />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="inv-timing">Contribution Timing</label>
+                <select id="inv-timing">
+                  <option value="end_of_month">End of Month</option>
+                  <option value="beginning_of_month">Beginning of Month</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="inv-return-rate">Return Rate Override (% — optional)</label>
+                <input id="inv-return-rate" type="number" min="0" max="30" step="0.1" data-is-rate placeholder="Defaults to global S&P 500 return" />
+              </div>
+            </div>
+          </div>
+
+        </form>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+          <button id="btn-calculate" class="btn btn-primary">Calculate</button>
+          <button id="btn-save" class="btn btn-secondary">Save Scenario</button>
+          <button id="btn-clear" class="btn btn-ghost">Clear</button>
+        </div>
+
+      </section>
+
+      <!-- ── RESULTS PANEL ── -->
+      <section class="results-panel" id="results-panel">
+        <div id="results-placeholder" class="results-placeholder">
+          <div class="placeholder-icon">&#9883;</div>
+          <p>Fill in the form and click <strong>Calculate</strong> to see your Net Scenario Value.</p>
+        </div>
+
+        <div id="results-content" hidden>
+          <div class="results-header">
+            <h2 id="results-scenario-name"></h2>
+            <div class="nsv-display">
+              <span class="nsv-label">Net Scenario Value</span>
+              <span id="results-nsv" class="nsv-value"></span>
+              <span id="results-real-nsv" class="nsv-real"></span>
+            </div>
+          </div>
+
+          <div class="metrics-grid" id="summary-metrics">
+            <div class="metric-card">
+              <div class="metric-label">Investment Future Value</div>
+              <div class="metric-value" id="m-investment-fv"></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">First Home Equity</div>
+              <div class="metric-value" id="m-fh-equity"></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">First Home Total Payments</div>
+              <div class="metric-value" id="m-fh-payments"></div>
+            </div>
+            <div class="metric-card" id="card-sh-equity" hidden>
+              <div class="metric-label">Second Home Equity</div>
+              <div class="metric-value" id="m-sh-equity"></div>
+            </div>
+            <div class="metric-card" id="card-sh-payments" hidden>
+              <div class="metric-label">Second Home Total Payments</div>
+              <div class="metric-value" id="m-sh-payments"></div>
+            </div>
+            <div class="metric-card" id="card-sh-cashflow" hidden>
+              <div class="metric-label">Net Second Home Cash Flow</div>
+              <div class="metric-value" id="m-sh-cashflow"></div>
+            </div>
+            <div class="metric-card" id="card-preference" hidden>
+              <div class="metric-label">Preference Value</div>
+              <div class="metric-value" id="m-preference"></div>
+            </div>
+          </div>
+
+          <details class="supporting-details">
+            <summary>Supporting Metrics</summary>
+            <table class="supporting-table">
+              <tbody>
+                <tr><td>First Home — Total Interest Paid</td><td id="s-fh-interest"></td></tr>
+                <tr><td>First Home — Remaining Balance at Horizon</td><td id="s-fh-balance"></td></tr>
+                <tr><td>First Home — Months to Payoff</td><td id="s-fh-payoff"></td></tr>
+                <tr><td>First Home — Property Value at Horizon</td><td id="s-fh-propval"></td></tr>
+                <tr id="row-sh-interest" hidden><td>Second Home — Total Interest Paid</td><td id="s-sh-interest"></td></tr>
+                <tr id="row-sh-balance" hidden><td>Second Home — Remaining Balance at Horizon</td><td id="s-sh-balance"></td></tr>
+                <tr id="row-sh-payoff" hidden><td>Second Home — Months to Payoff</td><td id="s-sh-payoff"></td></tr>
+                <tr id="row-sh-propval" hidden><td>Second Home — Property Value at Horizon</td><td id="s-sh-propval"></td></tr>
+                <tr><td>Investment — Total Contributions</td><td id="s-inv-contributions"></td></tr>
+                <tr><td>Total Mortgage Payments</td><td id="s-total-payments"></td></tr>
+              </tbody>
+            </table>
+          </details>
+        </div>
+      </section>
+
+    </div><!-- /.layout -->
+
+    <!-- ── SAVED SCENARIOS ── -->
+    <section class="saved-section" id="section-saved">
+      <div class="saved-header">
+        <h2>Saved Scenarios</h2>
+        <button id="btn-compare" class="btn btn-secondary" disabled>Compare Selected</button>
+      </div>
+      <p id="saved-empty" class="saved-empty">No saved scenarios yet. Calculate a result and click <strong>Save Scenario</strong>.</p>
+      <div id="scenario-list" class="scenario-list"></div>
+    </section>
+
+    <!-- ── COMPARISON TABLE ── -->
+    <section class="comparison-section" id="section-comparison" hidden>
+      <h2>Scenario Comparison</h2>
+      <div class="table-scroll">
+        <table class="comparison-table" id="comparison-table">
+          <thead>
+            <tr>
+              <th>Scenario</th>
+              <th>Net Scenario Value</th>
+              <th>Investment Future Value</th>
+              <th>Total Loan Payments</th>
+              <th>Total Equity</th>
+              <th>Preference Value</th>
+              <th>Real NSV</th>
+            </tr>
+          </thead>
+          <tbody id="comparison-tbody"></tbody>
+        </table>
+      </div>
+      <button id="btn-close-comparison" class="btn btn-ghost" style="margin-top:1rem;">Close</button>
+    </section>
+
+    <!-- ── GUIDANCE ── -->
+    <section class="guidance-section" id="section-guidance">
+      <h2>How to Interpret Results</h2>
+      <ul class="guidance-list">
+        <li><strong>Higher Net Scenario Value indicates a better overall financial outcome</strong> under the selected assumptions.</li>
+        <li>This is <strong>not a guaranteed forecast</strong>. Results depend on your assumed investment returns, appreciation rates, inflation, and payment behavior.</li>
+        <li>Results are <strong>sensitive to your assumptions</strong> — especially the S&amp;P 500 return and home appreciation rates.</li>
+        <li><strong>Preference Value</strong> reflects personal lifestyle value and is subjective. Use it to test what emotional or lifestyle value would justify a second home.</li>
+        <li><strong>Compare multiple scenarios</strong> rather than relying on any single calculation. Net Scenario Value is a decision-support metric, not a profit or net-worth figure.</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -40,8 +40,5 @@ def client(tmp_path):
     storage.DATA_FILE = tmp_data
     app = create_app()
     app.config["TESTING"] = True
-    # Phase 3 needs a real index.html; create a stub so / doesn't 404 in API tests
-    with open(os.path.join(app.static_folder, "index.html"), "w") as f:
-        f.write("<html><body>stub</body></html>")
     with app.test_client() as c:
         yield c
