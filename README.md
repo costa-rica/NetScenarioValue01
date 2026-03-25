@@ -64,4 +64,4 @@ This project does not use environment variables. Configuration is handled direct
 ## References
 
 - [Net Scenario Value Specification](docs/net_scenario_value_specification.md)
-- [Build TODO](docs/requirements/TODO.md)
+- [Build TODO](docs/requirements/completed/TODO.md)
