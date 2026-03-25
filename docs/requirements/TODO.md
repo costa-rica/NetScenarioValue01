@@ -15,7 +15,7 @@
 Core logic with no UI — all math, models, and validation.
 
 - [ ] Initialize Python project structure (`app/`, `app/models/`, `app/calc/`, `app/static/`, `app/templates/`)
-- [ ] Create `requirements.txt` (Flask, etc.)
+- [ ] Create `requirements.txt` (Flask, pytest, etc.)
 - [ ] Define data models: `Mortgage`, `Property`, `Investment`, `Scenario` (as Python dataclasses or classes)
 - [ ] Implement mortgage amortization calculator (month-by-month)
   - [ ] Compute monthly interest, principal, and remaining balance
@@ -37,6 +37,34 @@ Core logic with no UI — all math, models, and validation.
   - [ ] Full NSV calculation with a reference scenario
   - [ ] Inflation adjustment correctness
 
+### Phase 1 Tests
+
+Run the following from the project root:
+
+```bash
+python -m pytest tests/ -v
+```
+
+Tests to verify:
+1. `tests/test_amortization.py` — Mortgage amortization produces correct totals, handles early payoff, and prevents overpayment on the final payment.
+2. `tests/test_investment.py` — Investment FV matches hand-calculated values for both end-of-month and beginning-of-month timing, and handles zero return.
+3. `tests/test_property.py` — Property value projection and equity calculation return expected results.
+4. `tests/test_nsv.py` — Full Net Scenario Value formula produces correct output for a reference scenario with known inputs and expected output.
+5. `tests/test_validation.py` — Validation rejects invalid inputs (negative balances, rates > 1, zero horizon) and accepts valid inputs.
+6. `tests/test_inflation.py` — Inflation adjustment converts nominal to real values correctly.
+
+### Phase 1 Completion
+
+> After all tasks above are complete, run `python -m pytest tests/ -v`.
+> If any tests fail, fix the issues and re-run until all tests pass.
+> Once all tests pass, check off all completed tasks in this file, then:
+> ```bash
+> git add -A
+> git commit -m "Complete Phase 1: Project setup and calculation engine — see docs/requirements/TODO.md"
+> ```
+
+---
+
 ## Phase 2: Flask API & Scenario Persistence
 
 Wire the engine to HTTP endpoints and add save/load.
@@ -50,7 +78,32 @@ Wire the engine to HTTP endpoints and add save/load.
 - [ ] Define API route: `POST /api/compare` — accept multiple scenarios, return side-by-side comparison data
 - [ ] Implement JSON file storage layer (read/write to `data/scenarios.json`)
 - [ ] Add error handling and validation error responses (400 with messages)
-- [ ] Test API endpoints manually or with pytest
+- [ ] Write API tests
+
+### Phase 2 Tests
+
+Run the following from the project root:
+
+```bash
+python -m pytest tests/ -v
+```
+
+Tests to verify (in addition to all Phase 1 tests still passing):
+1. `tests/test_api_calculate.py` — `POST /api/calculate` returns correct summary and supporting metrics for a valid scenario, and returns 400 with error messages for invalid input.
+2. `tests/test_api_scenarios.py` — CRUD operations work: save a scenario, list scenarios, load by ID, delete by ID. Verify responses and status codes.
+3. `tests/test_api_compare.py` — `POST /api/compare` returns side-by-side results for multiple scenarios with correct structure.
+
+### Phase 2 Completion
+
+> After all tasks above are complete, run `python -m pytest tests/ -v`.
+> If any tests fail, fix the issues and re-run until all tests pass.
+> Once all tests pass, check off all completed tasks in this file, then:
+> ```bash
+> git add -A
+> git commit -m "Complete Phase 2: Flask API and scenario persistence — see docs/requirements/TODO.md"
+> ```
+
+---
 
 ## Phase 3: Frontend UI
 
@@ -80,6 +133,40 @@ Browser interface for inputting scenarios and viewing results.
 - [ ] Implement scenario cloning (duplicate a saved scenario for modification)
 - [ ] Add interpretive guidance text (spec section 10)
 
+### Phase 3 Tests
+
+Run the following from the project root:
+
+```bash
+python -m pytest tests/ -v
+python -m pytest tests/test_ui_smoke.py -v
+```
+
+Tests to verify (in addition to all Phase 1 and Phase 2 tests still passing):
+1. `tests/test_ui_smoke.py` — The Flask app serves the main page at `/` with status 200, the HTML contains all expected form sections (global inputs, first home, second home, investment, preference value), and the page includes the required interpretive guidance text.
+2. `tests/test_ui_integration.py` — End-to-end flow: submit a scenario via the API, save it, load the scenarios list, verify saved scenario appears, clone it, delete the original, and confirm deletion. This validates that the API contracts the frontend depends on are intact.
+
+Additionally, perform a manual smoke test:
+1. Run `python run.py` and open `http://localhost:5000` in a browser.
+2. Fill in sample values and click Calculate — verify results display.
+3. Save, load, clone, and delete a scenario — verify each works.
+4. Toggle the second home on/off — verify fields show/hide.
+5. Switch between nominal and real output — verify values update.
+
+### Phase 3 Completion
+
+> After all tasks above are complete, run `python -m pytest tests/ -v`.
+> If any tests fail, fix the issues and re-run until all tests pass.
+> After automated tests pass, perform the manual smoke test described above.
+> If any manual test fails, fix the issues and re-test.
+> Once everything passes, check off all completed tasks in this file, then:
+> ```bash
+> git add -A
+> git commit -m "Complete Phase 3: Frontend UI — see docs/requirements/TODO.md"
+> ```
+
+---
+
 ## Phase 4: Polish & Enhancements
 
 Refinements after core functionality works.
@@ -91,3 +178,36 @@ Refinements after core functionality works.
 - [ ] Add export comparison results to CSV or printable format
 - [ ] Final UX review — field labels, tooltips, number formatting (currency, percentages)
 - [ ] Write a short user-facing README with setup and usage instructions
+
+### Phase 4 Tests
+
+Run the following from the project root:
+
+```bash
+python -m pytest tests/ -v
+```
+
+Tests to verify (in addition to all prior phase tests still passing):
+1. `tests/test_amortization_table.py` — The API returns a complete month-by-month amortization schedule with correct columns (month, payment, principal, interest, balance) and row count matching the payoff duration.
+2. `tests/test_export.py` — The export endpoint returns valid CSV content with correct headers and data matching the comparison view.
+
+Additionally, perform a manual review:
+1. Run `python run.py` and open `http://localhost:5000` in a browser.
+2. Verify amortization table displays correctly for a sample mortgage.
+3. Verify charts render and update when a new calculation is run.
+4. Resize the browser window — verify layout adapts for smaller screens.
+5. Load an example preset scenario — verify fields populate correctly.
+6. Export a comparison to CSV — verify the file downloads and opens correctly.
+7. Review all field labels, tooltips, and number formatting for clarity and consistency.
+
+### Phase 4 Completion
+
+> After all tasks above are complete, run `python -m pytest tests/ -v`.
+> If any tests fail, fix the issues and re-run until all tests pass.
+> After automated tests pass, perform the manual review described above.
+> If any issues are found, fix them and re-test.
+> Once everything passes, check off all completed tasks in this file, then:
+> ```bash
+> git add -A
+> git commit -m "Complete Phase 4: Polish and enhancements — see docs/requirements/TODO.md"
+> ```
